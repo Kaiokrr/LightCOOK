@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>LightCOOK</title>
+<link rel="icon" href="data:,">
+<meta name="claude:search" content="Recipe notebook for phones, in French and English. Send a screenshot or photo of a recipe and it fills in the title, ingredients and servings, then works out calories, protein, weight per serving and a rating from Poor to Excellent. Recipes are browsed by category on large food photos.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Gloock;src:url(fonts/gloock.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Hanken;src:url(fonts/hanken.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:light;--bg:#fff;--ink:#161a26;--mute:#646878;--line:#e3e4ea;--rouge:#b3261e;--jaune:#ffb000}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#11131b;--ink:#f3f2ef;--mute:#a3a6b4;--line:#2b2e3b;--rouge:#ff8a7d}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#11131b;--ink:#f3f2ef;--mute:#a3a6b4;--line:#2b2e3b;--rouge:#ff8a7d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html{--sb:0px;--z:1}
+.sansanim *,.sansanim *::before,.sansanim *::after{animation:none!important;transition:none!important}
+.net{view-transition-name:plat}#v-fiche .corps{view-transition-name:corps}#v-fiche .barre{view-transition-name:barre}::view-transition-group(corps),::view-transition-group(barre){z-index:2}::view-transition-group(plat){animation-duration:.34s;animation-timing-function:cubic-bezier(.3,.7,.1,1)}::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}::view-transition-old(plat),::view-transition-new(plat){height:100%;width:100%;object-fit:cover}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Hanken,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.g{font-family:Gloock,Georgia,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}p{margin:0}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit}svg,img{display:block}[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--jaune);outline-offset:2px}
+.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.page{max-width:720px;margin:auto;padding-top:var(--sb);padding-bottom:96px;min-height:100%}
+.marque{display:flex;align-items:center;gap:10px;padding:16px 20px 14px}.marque b{font-size:23px;letter-spacing:-.03em;font-weight:300;flex:1}.marque b strong{font-weight:750}
+.lien{font-weight:600;min-height:44px;padding:0 4px;color:var(--mute)}
+.rg{position:relative;width:48px;height:48px;margin-right:-11px;display:grid;place-items:center}.rg i{position:absolute;top:9px;right:8px;width:10px;height:10px;border-radius:50%;background:var(--jaune);border:2px solid var(--bg);box-sizing:content-box}
+.murs{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.mur{position:relative;overflow:hidden;height:176px;color:#fff;display:flex;align-items:flex-end;padding:16px 18px;isolation:isolate}.mur.h{height:min(44vh,340px)}
+.mur::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0a0c1214,#0a0c1240 45%,#0a0c12d9)}.mur .photo{z-index:-2;transition:transform .5s}.mur:active .photo{transform:scale(1.04)}
+.mur .g{font-size:27px;display:block}.mur.h .g{font-size:40px}.mur small{font-size:14px;opacity:.9;display:block;margin-top:2px}
+.nav{position:fixed;inset:auto 0 0;z-index:6;background:var(--bg);border-top:1px solid var(--line)}.nav div{max-width:720px;margin:auto;display:grid;grid-template-columns:1fr 76px 1fr;align-items:center;height:68px}
+.nav button{height:100%;display:flex;align-items:center;justify-content:center;gap:9px;font-weight:600;color:var(--mute)}.nav button[aria-current=page]{color:var(--ink)}
+.nav .plus{width:56px;height:56px;border-radius:50%;background:var(--ink);color:var(--bg);justify-self:center}
+</style>
+<main id="v-accueil" class="page">
+  <header class="marque"><svg class="logo" viewBox="0 0 120 120" width="38" height="38" aria-hidden="true"></svg><b>Light<strong>COOK</strong></b><button class="rg" data-v="reglages" aria-label="Paramètres"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></svg><i id="pastille" hidden></i></button></header>
+  <div class="murs" id="murs"></div>
+</main>
+
+<style>
+.onglets{display:flex;gap:26px;overflow-x:auto;scrollbar-width:none;padding:var(--sb) 20px 0;margin-top:calc(-1*var(--sb));position:sticky;top:0;background:var(--bg);z-index:4;border-bottom:1px solid var(--line)}.onglets::-webkit-scrollbar{display:none}
+.onglets button{flex:none;min-height:56px;font-weight:600;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px}.onglets button[aria-selected=true]{color:var(--ink);border-color:var(--jaune)}
+.tcat{padding:26px 20px 18px}.tcat h1{font-size:44px}
+.plats{display:grid;gap:3px}.plat{position:relative;display:flex;align-items:flex-end;height:248px;overflow:hidden;color:#fff;padding:18px 20px;isolation:isolate;width:100%}.plat::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 25%,var(--t) 100%)}.plat .photo{z-index:-2}
+.plat .g{font-size:30px;display:block;max-width:12em}.plat p{margin-top:6px;display:flex;gap:16px;font-weight:500;font-size:15px}
+.pt{display:inline-flex;align-items:center;gap:7px}.pt::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--n)}
+.vide{padding:30px 20px;color:var(--mute)}.b{min-height:54px;padding:0 24px;border-radius:27px;background:var(--ink);color:var(--bg);font-weight:650;display:inline-flex;align-items:center;justify-content:center}
+.rang{display:grid;grid-template-columns:72px 1fr;gap:16px;align-items:center;width:100%;padding:10px 20px;border-bottom:1px solid var(--line)}.rang img{width:72px;height:72px;object-fit:cover;border-radius:8px}.rang .g{font-size:20px}.rang p{color:var(--mute);font-size:15px;margin-top:3px}
+.cherche{padding:calc(16px + var(--sb)) 20px 16px;margin-top:calc(-1*var(--sb));position:sticky;top:0;background:var(--bg);z-index:4}.cherche input{width:100%;min-height:52px;border:0;border-bottom:2px solid var(--ink);background:none;font:400 24px Gloock,serif;border-radius:0;outline-offset:6px}.cherche input::placeholder{color:var(--mute)}
+</style>
+<main id="v-cat" class="page" hidden><div class="onglets" id="onglets" role="tablist" aria-label="Catégories"></div><div id="cat"></div></main>
+<main id="v-toutes" class="page" hidden><div class="cherche"><input id="rech" type="search" placeholder="Chercher une recette" aria-label="Chercher une recette ou un ingrédient"></div><div id="rangs"></div></main>
+
+<style>
+.plein{position:relative;min-height:100%;color:#fff;background:var(--t,#24150f);isolation:isolate;--jaune:#ffb000}
+.fond{position:fixed;inset:0;z-index:-2;background:var(--t);overflow:hidden}
+.net{position:absolute;inset:0 0 auto;height:min(66vh,600px);-webkit-mask-image:linear-gradient(#000 48%,transparent 97%);mask-image:linear-gradient(#000 48%,transparent 97%)}.net::after{content:"";position:absolute;inset:0;background:linear-gradient(#0a0c1266,transparent 24%,transparent 45%,var(--t) 92%)}
+.fond .flou{filter:blur(26px) brightness(.5) saturate(1.250);transform:scale(1.250);opacity:.5}.net{opacity:calc(1 - var(--o,0))}
+.barre button{pointer-events:auto}.rd{width:48px;height:48px;border-radius:50%;background:#0a0c1299;color:#fff;display:grid;place-items:center;flex:none}
+.barre{position:absolute;z-index:3;pointer-events:none;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:calc(14px + var(--sb)) 16px 14px;max-width:720px;margin:auto}
+.plein::after{content:"";position:fixed;inset:0 0 auto;height:var(--sb);background:linear-gradient(var(--t),transparent);z-index:2;pointer-events:none;opacity:min(1,calc(var(--o,0)*3))}
+.choix{max-width:720px;margin:auto;padding:0 24px 40px;min-height:calc(100dvh/var(--z));display:flex;flex-direction:column;justify-content:flex-end;gap:14px}.choix h1{font-size:50px}.choix>p{font-size:17px;margin-bottom:10px;max-width:24em}
+.go{position:relative;min-height:62px;border-radius:31px;background:#fff;color:#161a26;font-weight:650;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer}.go input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.go:focus-within{outline:3px solid #ffb000;outline-offset:3px}
+.sec{min-height:52px;font-weight:600;text-align:center}.voile::after{content:"";position:absolute;inset:0;background:linear-gradient(#0a0c1226 20%,#0a0c12e6 75%)}
+.err{background:#fff;color:#8d1d10;border-radius:14px;padding:12px 16px;font-weight:500}
+.lire{height:4px;border-radius:2px;background:#ffffff40;overflow:hidden;margin:6px 0 10px}.lire i{display:block;height:100%;width:35%;background:#ffb000;animation:va 1.300s ease-in-out infinite alternate}@keyframes va{to{transform:translateX(186%)}}
+</style>
+<main id="v-ajouter" class="plein" hidden><div class="fond voile"><img class="photo" id="aj-img" src="backdrops/cuisine.webp" alt="" style="object-position:62% 45%"></div>
+  <div class="barre"><button class="rd" data-retour aria-label="Retour"></button></div>
+  <div class="choix" id="choix"><p class="err" id="err" role="alert" hidden></p><h1>Ajoute une recette</h1><p>Envoie un screen ou une photo. Le nom, les ingrédients et les portions se remplissent tout seuls.</p>
+    <label class="go">Choisir une image<input type="file" id="f-img" accept="image/*" multiple></label><button class="sec" id="main">Écrire les ingrédients moi-même</button></div>
+  <div class="choix" id="lecture" hidden><h1 id="et1">Je lis ta recette</h1><div class="lire"><i></i></div><p id="et2" aria-live="polite"></p><button class="sec" id="stop">Annuler</button></div>
+</main>
+
+<style>
+.corps{max-width:720px;margin:auto;padding:0 24px 120px;position:relative}.creux{height:min(47vh,410px)}
+.corps h1{font-size:clamp(38px,11vw,56px);text-shadow:0 1px 24px #0006}.sous{font-size:17px;margin-top:10px;opacity:.92}
+.faits{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:12px;margin:26px 0 24px}.faits .g{font-size:34px;display:block;line-height:1}.faits span:not(.g){font-size:15px;opacity:.85}
+.note{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.note .g{font-size:26px}.note span{font-size:15px;opacity:.85;text-align:right}.jauge{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:10px 0 30px}.jauge i{height:5px;border-radius:3px;background:#ffffff2e}
+.fo{display:flex;gap:26px;border-bottom:1px solid #ffffff33;margin-bottom:8px}.fo button{min-height:52px;font-weight:600;opacity:.75;border-bottom:3px solid transparent;margin-bottom:-1px}.fo button[aria-selected=true]{opacity:1;border-color:#ffb000}
+.l{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:13px 0;border-bottom:1px solid #ffffff21;font-size:17px}.l b{font-weight:650;text-align:right;white-space:nowrap}.l.s{padding:7px 0 9px 16px;font-size:15px;opacity:.85}
+.pour{display:flex;align-items:center;justify-content:space-between;padding:12px 0 6px;font-weight:600}.pas{display:flex;align-items:center;gap:6px}.pas button{width:44px;height:44px;border-radius:50%;border:1px solid #ffffff66;font-size:22px;display:grid;place-items:center;line-height:1}.pas b{min-width:2.200em;text-align:center;font:400 26px Gloock,serif}
+.bases{display:flex;gap:20px;padding:10px 0 2px}.bases button{min-height:44px;opacity:.75;font-weight:600}.bases button[aria-pressed=true]{opacity:1;text-decoration:underline;text-decoration-color:#ffb000;text-decoration-thickness:3px;text-underline-offset:7px}
+ol.et{margin:0;padding:6px 0 0;list-style:none;counter-reset:e}ol.et li{counter-increment:e;display:grid;grid-template-columns:38px 1fr;padding:14px 0;border-bottom:1px solid #ffffff21;font-size:17px}ol.et li::before{content:counter(e);font:400 26px/1 Gloock,serif;color:#ffb000}
+.puces{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.puce{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid #ffffff66;font-weight:600}.puce[aria-pressed=true]{background:#fff;color:#161a26;border-color:#fff}
+.bas{display:flex;gap:26px;margin-top:28px}.bas .sup{margin:0}.fin{margin-top:40px;font-size:14px;opacity:.8}.sup{min-height:48px;font-weight:600;text-decoration:underline;text-underline-offset:4px;margin-top:6px}
+</style>
+<main id="v-fiche" class="plein" hidden></main>
+
+<style>
+.edit .creux{height:min(30vh,250px)}.edit .net{height:min(46vh,400px)}
+.nom{width:100%;border:0;background:none;font:400 clamp(34px,10vw,48px)/1.08 Gloock,serif;resize:none;overflow:hidden;padding:0 0 8px;border-bottom:1px solid #ffffff55;border-radius:0;display:block;field-sizing:content}.nom::placeholder{color:#ffffffa6}.nom.manque{border-color:#ffb000;border-width:0 0 3px}
+.lg{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;border-bottom:1px solid #ffffff2b}.lg input{border:0;background:none;min-height:52px;font-size:17px;width:100%;outline:0}.lg:focus-within{border-color:#ffb000}.lg input::placeholder{color:#ffffff99}.val{font-size:14px;min-height:44px;opacity:.85;white-space:nowrap}.val.ko{opacity:1;color:#ffcf6b;text-decoration:underline;text-underline-offset:4px;font-weight:600}
+.unites{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none}.unites::-webkit-scrollbar{display:none}.unites button{flex:none;min-height:44px;opacity:.72;font-weight:600}.unites button[aria-pressed=true]{opacity:1;text-decoration:underline;text-decoration-color:#ffb000;text-decoration-thickness:3px;text-underline-offset:7px}
+.valide{position:fixed;inset:auto 0 0;z-index:5;background:var(--t);padding:12px 24px 18px}.valide .go{max-width:672px;margin:auto;width:100%}
+dialog{border:0;padding:22px;width:min(560px,100vw);max-width:100vw;max-height:88vh;background:var(--bg);color:var(--ink);margin:auto auto 0;border-radius:22px 22px 0 0}dialog::backdrop{background:#0a0c12b3}dialog h2{font-size:30px}
+.dh{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.x{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center}
+.gr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.gr button,.gr label{font-size:14px;line-height:1.25;font-weight:500;cursor:pointer;position:relative}.gr img,.gr i{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;margin-bottom:6px;display:grid;place-items:center;background:var(--line)}.gr [aria-pressed=true] img{outline:4px solid var(--jaune)}.gr label input{position:absolute;inset:0;opacity:0;width:100%}
+.cg{display:flex;align-items:center;border-bottom:1px solid var(--line);min-height:56px}.cg label{flex:1;display:flex;gap:12px;align-items:center;font-weight:600;min-height:48px}.cg input{width:22px;height:22px;accent-color:#161a26}.cg button{width:44px;height:48px;text-align:center;font-weight:700}.cg button:disabled{opacity:.25}
+.nv{display:flex;gap:10px;margin-top:18px}.nv input{flex:1;min-height:54px;border:0;border-bottom:2px solid var(--ink);background:none;border-radius:0}
+.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:#161a26;color:#fff;border:1px solid #ffffff33;border-radius:26px;padding:4px 10px 4px 20px;display:flex;align-items:center;gap:8px;z-index:9;width:max-content;max-width:calc(100vw - 32px);min-height:52px;font-weight:500}.toast button{font-weight:700;color:#ffb000;min-height:44px;padding:0 10px}
+</style>
+<main id="v-editer" class="plein edit" hidden><div class="fond" id="e-fond"></div><div class="barre"><button class="rd" data-retour aria-label="Retour"></button><button class="puce" id="e-decor" style="background:#0a0c1299">Changer le décor</button></div>
+  <div class="corps"><div class="creux"></div><textarea class="nom" id="e-nom" rows="1" maxlength="80" placeholder="Nom de la recette" aria-label="Nom de la recette"></textarea>
+    <div class="puces" id="e-sugg" hidden><button class="puce" id="e-sugg-b"></button></div>
+    <div class="pour" style="margin-top:14px"><span>Portions</span><div class="pas"><button data-n="-1" aria-label="Une portion de moins">−</button><b id="e-n"></b><button data-n="1" aria-label="Une portion de plus">+</button></div></div>
+    <div class="unites" id="e-u" role="group" aria-label="Type de portion"></div>
+    <h2 style="font-size:28px;margin:26px 0 4px">Ingrédients</h2><div id="e-ing"></div>
+    <div class="puces" id="e-gout" role="group" aria-label="Goût" style="margin-top:26px"><button class="puce" data-g="sale">Salé</button><button class="puce" data-g="sucre">Sucré</button></div></div>
+  <div class="valide"><button class="go" id="e-ok">Enregistrer</button></div>
+</main>
+
+<style>
+.tete{position:relative;height:calc(168px + var(--sb));margin-top:calc(-1*var(--sb));overflow:hidden;color:#fff;isolation:isolate;display:flex;align-items:flex-end;padding:0 20px 18px}.tete::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0a0c1259,#0a0c1226 40%,#0a0c12d9)}.tete .photo{z-index:-2}.tete h1{font-size:44px}
+.rgl{padding:0 20px}.rgl h2{font-size:27px;margin:38px 0 6px}.rgl h2:first-child{margin-top:26px}
+.ro{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:62px;padding:8px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}.ro>span:first-child{font-weight:600}.ro small{display:block;font-size:14px;font-weight:400;color:var(--mute);line-height:1.35;margin-top:2px}.ro .v{color:var(--mute);white-space:nowrap}
+.seg{display:flex;gap:18px;flex:none}.seg button{min-height:46px;font-weight:600;color:var(--mute)}.seg button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-decoration-color:var(--jaune);text-decoration-thickness:3px;text-underline-offset:7px}
+.ro.col{flex-wrap:wrap;gap:0 16px}.sw{flex:none;width:54px;height:32px;border-radius:16px;background:var(--line);position:relative;transition:background .16s}.sw::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005;transition:transform .16s}[aria-checked=true] .sw{background:var(--jaune)}[aria-checked=true] .sw::after{transform:translateX(22px)}
+.ro input[type=file]{position:absolute;inset:0;opacity:0;width:100%}label.ro{position:relative;cursor:pointer}label.ro:focus-within{outline:3px solid var(--jaune);outline-offset:2px}
+.maj{background:var(--jaune);color:#161a26;margin:0 -20px;padding:18px 20px 20px}.maj .g{font-size:26px}.maj ul{margin:8px 0 14px;padding-left:20px}.maj .b{background:#161a26;color:#fff}.maj>p{margin-top:12px;font-weight:600}.pg{height:5px;border-radius:3px;background:#161a2633;overflow:hidden;margin:10px 0 4px}.pg i{display:block;height:100%;width:0;background:#161a26}
+details{border-bottom:1px solid var(--line)}summary{min-height:62px;display:flex;align-items:center;justify-content:space-between;font-weight:600;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"+";font:400 26px/1 Gloock,serif;color:var(--mute)}details[open] summary::after{content:"−"}details p{color:var(--mute);font-size:15px;padding-bottom:16px;max-width:60ch}details a{color:var(--ink)}
+.rouge{color:var(--rouge)}.marq2{display:flex;align-items:center;gap:12px;padding:34px 0 20px;color:var(--mute);font-size:15px}
+.res{display:block;max-height:44vh;overflow-y:auto;margin:0 -22px;padding:0 22px}.res button{display:flex;justify-content:space-between;gap:14px;width:100%;min-height:52px;align-items:center;border-bottom:1px solid var(--line);line-height:1.3}.res button span:first-child{flex:1}.res button span:last-child{flex:none;color:var(--mute);font-size:14px;white-space:nowrap}
+.ch4{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;margin:6px 0 16px}.ch4 label{font-size:14px;color:var(--mute)}.ch4 input,.chr{width:100%;min-height:48px;border:0;border-bottom:2px solid var(--ink);background:none;border-radius:0;color:var(--ink);font-size:18px}.duo{display:flex;gap:12px;margin-top:22px}.duo .b{flex:1}.b.n2{background:none;color:inherit;box-shadow:inset 0 0 0 1.500px currentColor}
+</style>
+<main id="v-reglages" class="page" style="padding-bottom:40px" hidden><header class="tete"><img class="photo" src="backdrops/legumes.webp" alt="" style="object-position:30% 50%"><div class="barre"><button class="rd" data-retour aria-label="Retour"></button></div><h1>Paramètres</h1></header><div class="rgl" id="rgl"></div></main>
+
+<nav class="nav" id="nav" aria-label="Navigation"><div><button data-v="">Catégories</button><button class="plus" data-v="ajouter" aria-label="Ajouter une recette"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button><button data-v="toutes">Toutes</button></div></nav>
+<dialog id="d-cat" aria-labelledby="dc-t"><div class="dh"><h2 id="dc-t">Tes catégories</h2><button class="x" data-ferme aria-label="Fermer">✕</button></div><div id="cats"></div><form class="nv" id="cat-f"><input id="cat-n" maxlength="24" placeholder="Nouvelle catégorie" aria-label="Nouvelle catégorie"><button class="b">Créer</button></form></dialog>
+<dialog id="d-dec" aria-labelledby="dd-t"><div class="dh"><h2 id="dd-t">Le décor</h2><button class="x" data-ferme aria-label="Fermer">✕</button></div><div class="gr" id="decs"></div></dialog>
+<dialog id="d-ali" aria-labelledby="da-t"><div class="dh"><h2 id="da-t"></h2><button class="x" data-ferme aria-label="Fermer">✕</button></div><p id="da-c" style="color:var(--mute);margin:-6px 0 12px"></p><input class="chr" id="da-q" type="search" placeholder="Chercher l’aliment" aria-label="Chercher l’aliment"><div class="res" id="da-r"></div>
+<details id="da-d" style="border:0"><summary>Mettre les chiffres du paquet</summary><form id="da-f"><div class="ch4"><label>Calories pour 100 g<input inputmode="decimal" name="k" required></label><label>Protéines (g)<input inputmode="decimal" name="p"></label><label>Glucides (g)<input inputmode="decimal" name="g"></label><label>Lipides (g)<input inputmode="decimal" name="l"></label></div><button class="b" style="width:100%">Utiliser ces chiffres</button></form></details></dialog>
+<dialog id="d-oui" aria-labelledby="do-t"><h2 id="do-t"></h2><div id="do-c" style="margin-top:10px"></div><div class="duo"><button class="b n2" id="do-n">Annuler</button><button class="b" id="do-o"></button></div></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="version.js"></script><script src="i18n.js"></script><script src="foods.js"></script><script src="food-names.js"></script><script src="nutrition.js"></script><script src="foods-full.js"></script><script src="ingredient-line.js"></script><script src="backdrops.js"></script><script src="recipe-text.js"></script><script src="app.js"></script>
+</body>
+</html>

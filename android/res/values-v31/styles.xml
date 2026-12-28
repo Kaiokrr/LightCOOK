@@ -1,0 +1,1 @@
+<resources><style name="App" parent="android:Theme.DeviceDefault.DayNight"><item name="android:windowActionBar">false</item><item name="android:windowNoTitle">true</item><item name="android:windowBackground">@color/fond</item><item name="android:colorAccent">#ffb000</item><item name="android:windowSplashScreenBackground">@color/encre</item></style></resources>

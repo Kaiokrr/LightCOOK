@@ -1,0 +1,31 @@
+name: Test on a virtual Android phone
+on:
+  push: { branches: [main], paths: ['app/**', 'android/**', 'test/**', 'build.sh', '.github/workflows/android-test.yml'] }
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - name: Test APK (throwaway key)
+        run: |
+          export CLE_MDP=test1234 CLE="$RUNNER_TEMP/test.p12"
+          keytool -genkeypair -alias a -keyalg RSA -keysize 2048 -validity 30 -storetype PKCS12 -keystore "$CLE" -storepass test1234 -dname CN=test
+          ./build.sh
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with: { api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim, script: bash test/android.sh }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: screenshots, path: out }
+      - name: Keep the screenshots on the test-output branch
+        if: always()
+        run: |
+          cd out && git init -q -b test-output && git add -A
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Test output for ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" test-output
