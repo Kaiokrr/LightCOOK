@@ -48,7 +48,9 @@ Categories, nutrition, the app in French, and the dark theme.
 - **Works out nutrition** per serving, per 100 g or for the whole dish, from a table of 3,303 foods
 - **Weighs each serving**: how much a slice, a pancake or a bowl weighs
 - **Scales quantities** when you change the number of servings
-- **Sorts by itself**: savoury, sweet, high protein, top rated, light, go easy, or categories of your own
+- **Sorts by itself**: savoury, sweet, high protein, top rated, light, go easy
+- **Takes your own categories**: create them, name them and give them a photo
+- **Stays editable**: name, servings, ingredients, method and backdrop can change at any time
 - **Changes the scenery**: pick another backdrop, or use your own photo
 - **Backs up when you want**: export and import one file, photos included
 - **Fits you**: English or French, light or dark theme, three text sizes, screen kept on while you cook
@@ -57,7 +59,7 @@ Categories, nutrition, the app in French, and the dark theme.
 ## Install
 
 1. On your Android phone, open [the install page](https://kaiokrr.github.io/LightCOOK/installer). The download starts by itself. On a computer, the page shows a code to scan.
-2. Open `LightCOOK.apk`. If Android asks, allow your browser to install apps.
+2. If your browser says the file might be harmful, choose Download anyway: it says so for every app outside the Play Store. Open `LightCOOK.apk`. If Android asks, allow your browser to install apps.
 3. Tap Install, then open LightCOOK.
 
 You can also take the file from the [latest release](../../releases/latest).
@@ -92,7 +94,7 @@ There is no framework and no build step for the app itself. Some internal names 
 |---|---|
 | `app/` | The app |
 | `android/` | The Android shell: gallery, camera, sharing, files, updates |
-| `docs/` | The install page and the images of this README |
+| `docs/` | The install page with its APK, and the images of this README |
 | `test/` | The test on a virtual Android phone |
 | `download` branch | The current APK and its version file |
 
@@ -104,7 +106,7 @@ There is no framework and no build step for the app itself. Some internal names 
 <summary><b>Publish an update</b> (for the maintainer)</summary>
 
 1. Change the number in `app/version.js` and add a section for it at the top of `CHANGELOG.md` (English first, then `### Français`).
-2. Run `./publish.sh` with the signing key (`CLE` = the .p12 file, `CLE_MDP` = its password). It builds and signs the APK, then puts it with `versions.json` on the `download` branch, where the app and the install page find it.
+2. Run `./publish.sh` with the signing key (`CLE` = the .p12 file, `CLE_MDP` = its password). It builds and signs the APK, then puts it on the install page and, with `versions.json`, on the `download` branch, where the app looks for updates.
 3. Open the link it prints to create the GitHub release, already filled in.
 
 The signing key is never in this repository. Android refuses an update signed with another key.

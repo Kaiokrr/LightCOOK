@@ -178,6 +178,11 @@ public class MainActivity extends Activity {
           if (id.matches("[\\w-]{1,40}")) ecrire(new File(dossierPhotos(), id + ".jpg"), Base64.decode(o.getString("b64"), Base64.DEFAULT));
           return;
         }
+        if ("jeter".equals(c)) { // photos of deleted recipes
+          org.json.JSONArray l = new JSONObject(d).getJSONArray("photos");
+          for (int i = 0; i < l.length(); i++) if (l.getString(i).matches("[\\w-]{1,40}")) new File(dossierPhotos(), l.getString(i) + ".jpg").delete();
+          return;
+        }
       } catch (Exception e) { android.util.Log.w("LightCOOK", c, e); dire(tr("The phone could not save", "Le téléphone n’a pas pu enregistrer")); return; }
       runOnUiThread(new Runnable() { @Override public void run() { try { commande(c, d); } catch (Exception e) { android.util.Log.w("LightCOOK", c, e); } } });
     }

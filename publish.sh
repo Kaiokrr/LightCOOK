@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"; : "${CLE:?signing key missing}" "${CLE_MDP:?key password missing}"
 NOTES=$(python3 release-link.py --notes) # stops here if the changelog has nothing for this version
-./build.sh
+[ -n "${SKIP_BUILD:-}" ] || ./build.sh
 V=$(sed -n "s/.*VERSION = '\([0-9.]*\)'.*/\1/p" app/version.js); URL=$(git remote get-url origin); D=$(mktemp -d)
 cp LightCOOK.apk "$D/"
 python3 - "$V" "$D" "$NOTES" <<'PY'
@@ -13,4 +13,8 @@ v, d, notes = sys.argv[1:]; json.dump({'version': v, 'size': os.path.getsize(d +
 open(d + '/README.md', 'w').write(f'# LightCOOK {v}\n\n[Download LightCOOK.apk](https://github.com/Kaiokrr/LightCOOK/raw/download/LightCOOK.apk) and open it on an Android phone (8 or later).\n')
 PY
 cd "$D"; git init -q -b download; git add -A; git -c user.name=Kaiokrr -c user.email=Kaiokrr@users.noreply.github.com commit -qm "LightCOOK $V"
-git push -qf "$URL" download; echo "Published $V"; echo "Create the GitHub release:"; python3 "$OLDPWD/release-link.py"
+git push -qf "$URL" download; cd "$OLDPWD"
+# the install page serves its own copy: links to the branch are blocked by some Android browsers
+cp LightCOOK.apk docs/installer/LightCOOK.apk; git add docs/installer/LightCOOK.apk
+git diff --cached --quiet || { git -c user.name=Kaiokrr -c user.email=Kaiokrr@users.noreply.github.com commit -qm "Install page: LightCOOK $V"; git push -q "$URL" HEAD:main; }
+echo "Published $V"; echo "Create the GitHub release:"; python3 release-link.py

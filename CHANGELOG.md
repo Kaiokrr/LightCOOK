@@ -4,15 +4,17 @@ The app shows the notes of a new version when it offers the update, in the langu
 
 ## 1.0.0 (28 December 2026)
 
-- First release of LightCOOK on Android
-- English and French, switch in Settings
-- Reads recipe screenshots and photos in both languages, free and offline
+- First release of LightCOOK on Android, in English and French
+- Reads recipe screenshots and photos, free and offline
+- Create your own categories, each with its photo
+- Edit a recipe at any time: name, servings, ingredients, method, categories
+- Delete one recipe, or all of them after a confirmation
 - Recipes and photos stay on the phone only, export and import when you want
-- Settings: language, theme, text size, backup, updates
 
 ### Français
-- Première version de LightCOOK sur Android
-- Français et anglais, au choix dans les Paramètres
-- Lecture des captures et photos de recettes dans les deux langues, gratuite et sans internet
+- Première version de LightCOOK sur Android, en français et en anglais
+- Lecture des captures et photos de recettes, gratuite et sans internet
+- Crée tes propres catégories, chacune avec sa photo
+- Modifie une recette quand tu veux : nom, portions, ingrédients, préparation, catégories
+- Supprime une recette, ou toutes après confirmation
 - Recettes et photos gardées seulement sur le téléphone, export et import au choix
-- Paramètres : langue, thème, taille du texte, sauvegarde, mises à jour

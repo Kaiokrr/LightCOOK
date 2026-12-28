@@ -3,3 +3,4 @@ build/
 *.p12
 mdp.txt
 *.idsig
+!docs/installer/LightCOOK.apk

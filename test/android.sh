@@ -28,10 +28,12 @@ adb logcat -d -s LightCOOK:V chromium:V > out/image-log.txt
 photo 3-read
 tap "Save"; sleep 3; photo 4-saved; screen > out/4-saved.xml
 adb shell am force-stop $P; sleep 1; adb shell am start -W -n $P/.MainActivity; sleep 6; photo 5-after-restart; screen > out/5-after-restart.xml
-KEPT=0; for i in 1 2 3 4 5; do screen > out/5-after-restart.xml; grep -q "Savoury 4 recipes" out/5-after-restart.xml && { KEPT=1; break; }; sleep 3; done # 3 samples + the one just saved
+KEPT=0; for i in 1 2 3 4 5; do screen > out/5-after-restart.xml; grep -q "Savoury 1 recipe" out/5-after-restart.xml && { KEPT=1; break; }; sleep 3; done # the app starts empty
 tap "Settings"; sleep 3; photo 6-settings
 adb shell dumpsys package com.google.android.webview | grep -m1 versionName > out/webview.txt
 adb logcat -d | grep -iE "lightcook|AndroidRuntime: |chromium|cr_|SecurityException" | grep -vE "nativeloader|uiautomator|D AndroidRuntime|I AndroidRuntime" | tail -150 > out/log.txt
 echo "shared=$SHARED read=$OK kept=$KEPT after ${i} checks, image id=$ID" | tee out/result.txt
-if grep -q "FATAL EXCEPTION" out/log.txt; then echo "Crash"; exit 1; fi
+# Only a crash of LightCOOK fails the test. Others (launcher, test tools) are printed for information.
+adb logcat -d -b crash > out/crash.txt; cat out/crash.txt
+if grep -q "Process: $P" out/crash.txt; then echo "LightCOOK crashed"; exit 1; fi
 [ "$OK" = 1 ] && [ "$KEPT" = 1 ]
