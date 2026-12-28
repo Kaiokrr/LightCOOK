@@ -23,8 +23,8 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: screenshots, path: out }
-      - name: Keep the screenshots on the test-output branch
-        if: always()
+      - name: Keep the screenshots on the test-output branch (only when started by hand)
+        if: always() && github.event_name == 'workflow_dispatch'
         run: |
           cd out && git init -q -b test-output && git add -A
           git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Test output for ${GITHUB_SHA::7}"

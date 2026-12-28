@@ -1,3 +1,9 @@
+# Changelog
+
+The app shows the notes of a new version when it offers the update, in the language of the app.
+
+## 1.0.0 (28 December 2026)
+
 - First release of LightCOOK on Android
 - English and French, switch in Settings
 - Reads recipe screenshots and photos in both languages, free and offline
