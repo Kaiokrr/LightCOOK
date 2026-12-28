@@ -2,6 +2,19 @@
 
 The app shows the notes of a new version when it offers the update, in the language of the app.
 
+## 1.0.2 (28 December 2026)
+
+- More than 950 photos for 300 dishes: eclairs, yule log, madeleines, raclette, tuna pizza, chicken and rice and many more
+- Stricter choice: a photo of another dish is no longer shown
+- When a photo is only close, or when there is none, the app says so and opens the image bank for you
+- Recipes with a wrong automatic photo are corrected. The photos you chose yourself do not change
+
+### Français
+- Plus de 950 photos pour 300 plats : éclairs, bûche, madeleines, raclette, pizza au thon, poulet et riz et plein d’autres
+- Choix plus strict : fini la photo d’un autre plat
+- Si la photo est seulement approchante, ou s’il n’y en a pas, l’appli le dit et te propose la banque d’images
+- Les recettes avec une mauvaise photo automatique sont corrigées. Les photos que tu as choisies ne bougent pas
+
 ## 1.0.1 (28 December 2026)
 
 - More than 600 dish photos: the right one is chosen from the title, with several for each dish

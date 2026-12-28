@@ -16,14 +16,16 @@ const local = () => { const t = JSON.stringify({ mes, meta, enAttente }); if (LC
 function envoyer(k) { if (!base) return; files[k] = (files[k] || Promise.resolve()).then(async () => { const d = db.doc(base + '/' + k), v = k === 'meta' ? meta : mes[k]; try { if (v) await d.set(copie(v)); else await d.delete(); delete enAttente[k]; local(); } catch { } }); }
 const garder = k => { if (!LC) enAttente[k] = 1; local(); envoyer(k); }, enregistrer = r => { mes[r.id] = r; garder(r.id); };
 const jeter = (l, delai) => { if (LC) setTimeout(() => { const p = l.map(r => r.photo).filter(x => x && !Object.values(mes).some(m => m.photo === x) && b?.photo !== x); if (p.length) natif('jeter', { photos: p }); }, delai); };
-function rephotographier() { if (meta.photos === 1) return; meta.photos = 1; for (const r of toutes().reverse()) if (!r.photo && FAMILLES.includes(r.deco)) { const v = photoDe(r.titre, r.ing, r.id); if (v.sur && v.id !== r.deco && (r.deco === 'cuisine' || DECORS[v.id].fam === r.deco)) enregistrer({ ...r, deco: v.id, da: 1 }); } garder('meta'); }
+function rephotographier() { if (meta.photos === 2) return; const avant = meta.photos; meta.photos = 2;
+  for (const r of toutes().reverse()) if (!r.photo && (r.da || (!avant && FAMILLES.includes(r.deco)))) { const v = photoDe(r.titre, r.ing, r.id); if (r.da ? v.id !== r.deco && !(v.bons || []).includes(r.deco) : v.sur && v.id !== r.deco && (r.deco === 'cuisine' || DECORS[v.id].fam === r.deco)) enregistrer({ ...r, deco: v.id, da: 1 }); }
+  garder('meta'); }
 async function brancher() {
   try {
     if (LC) { assets = { upload: async b => { const id = 'p' + uid(); natif('photo', { id, b64: (await enBase64(b)).split(',')[1] }); return { id }; } }; return; } if (!window.claude?.use) return; claude.use('assets').then(a => assets = a).catch(() => { });
     const [d, u] = await Promise.all([claude.use('db'), claude.use('user')]), id = await u?.id?.(); if (!d || !id) return; db = d; const ch = 'data/users/' + id;
     db.collection(ch).onSnapshot(s => {
       if (s.metadata?.fromCache) return; const neuf = {}; s.docs.forEach(x => { if (x.id === 'meta') { if (!enAttente.meta) meta = { ...meta, ...copie(x.data()) }; } else neuf[x.id] = copie(x.data()); });
-      for (const k in enAttente) if (k !== 'meta') { if (mes[k]) neuf[k] = mes[k]; else delete neuf[k]; } mes = neuf; if (!meta.photos) rephotographier(); local(); if (!base) { base = ch; Object.keys(enAttente).forEach(envoyer); }
+      for (const k in enAttente) if (k !== 'meta') { if (mes[k]) neuf[k] = mes[k]; else delete neuf[k]; } mes = neuf; if (meta.photos !== 2) rephotographier(); local(); if (!base) { base = ch; Object.keys(enAttente).forEach(envoyer); }
       appliquer(); if (vue !== 'editer' && vue !== 'ajouter') afficher();
     }, () => { });
   } catch { }
@@ -107,8 +109,8 @@ async function pixels(f) {
 }
 const BOIT = new Set(['pates', 'pates-completes', 'nouilles', 'riz', 'riz-complet', 'semoule', 'quinoa', 'polenta', 'lentilles']), eauDe = ing => Math.round(ing.filter(i => i && BOIT.has(i.id)).reduce((t, i) => t + (grammes(i) || 0), 0) * 1.3);
 function brouillonTexte(o) {
-  const deco = photoDe(o.titre || o.sugg, o.ing).id, fam = DECORS[deco].fam, type = DECORS[deco].type, T = TYPES[type];
-  return { titre: o.titre.slice(0, 80), sugg: o.sugg, gout: T.gout, deco, type, n: o.n || (/quiche|^tarte|clafoutis/.test(norm(o.titre)) ? 6 : partsEstimees(type, o.ing)), u: o.uLue || (fam === 'bowl' ? 'bol' : T.u === 'coupe' ? 'verre' : o.gens && T.u === 'pièce' ? 'part' : T.u), ing: o.ing, etapes: o.etapes, cats: [], auto: !o.titre, eauAuto: true };
+  const vu = photoDe(o.titre || o.sugg, o.ing), deco = vu.id, fam = vu.fam, type = DECORS[fam].type, T = TYPES[type];
+  return { titre: o.titre.slice(0, 80), sugg: o.sugg, gout: T.gout, deco, type, n: o.n || (/quiche|^tarte|clafoutis/.test(norm(o.titre)) ? 6 : partsEstimees(type, o.ing)), u: o.uLue || (fam === 'bowl' ? 'bol' : T.u === 'coupe' ? 'verre' : o.gens && T.u === 'pièce' ? 'part' : T.u), ing: o.ing, etapes: o.etapes, cats: [], auto: !o.titre, da: 1, eauAuto: true };
 }
 const lignesDe = t => t.split(/\n+/).map((x, i) => ({ t: x.trim(), x: 0, y: i * 40, w: 20 * x.length, h: 24, c: 1 })).filter(l => l.t);
 async function lireIci({ fichiers, texte }, moi) {
@@ -144,7 +146,7 @@ function versBrouillon(j) {
     if (PAR_ID[i.id]) o.id = i.id; else if (propre(i.v)) Object.assign(o, { v: propre(i.v), f: i.f ? 1 : 0, r: i.r ? 1 : 0 }); else { const { a, large } = quelAliment(i.nom); if (a) o.id = a.id; else if (large) Object.assign(o, large); }
     if (g && q && !['g', 'kg'].includes(u)) o.ref0 = { q, u, g }; if (!q && g) { o.q = g; o.u = 'g'; } return o; });
   const eau = ing.filter(i => i.id === 'eau' && /absorb/i.test(i.nom)).reduce((s, i) => s + grammes(i), 0); for (let k = ing.length; k--;) if (ing[k].id === 'eau' && /absorb/i.test(ing[k].nom)) ing.splice(k, 1);
-  const titre = j.titre ? String(j.titre).trim().slice(0, 80) : '', sugg = String(j.suggestion || '').slice(0, 60), fam = FAMILLES.includes(j.decor) ? j.decor : devinerDecor(titre + ' ' + sugg) || 'cuisine', type = DECORS[fam].type, vu = photoDe(titre || sugg, ing), deco = vu.sur ? vu.id : fam;
+  const titre = j.titre ? String(j.titre).trim().slice(0, 80) : '', sugg = String(j.suggestion || '').slice(0, 60), fam = FAMILLES.includes(j.decor) ? j.decor : devinerDecor(titre + ' ' + sugg) || 'cuisine', type = DECORS[fam].type, vu = photoDe(titre || sugg, ing), deco = vu.id;
   return { titre, sugg, gout: j.gout === 'sale' ? 'sale' : 'sucre', deco, type, n: Math.round(num(j.portions, 0, 200)) || partsEstimees(type, ing), u: UN.includes(j.unite) ? j.unite : TYPES[type].u, perte: num(j.perte, 0, 60), eau, ing, etapes: (Array.isArray(j.etapes) ? j.etapes : []).slice(0, 8).map(e => String(e).slice(0, 240)), cats: [], auto: false, da: 1 };
 }
 async function reduire(f, max = 1800, qual = .88, teinte) {
@@ -187,14 +189,15 @@ const ligneHTML = (i, k) => { const [t, ko] = info(i); return `<div class="lg"><
 const lignesE = () => $('e-ing').innerHTML = [...b.ing, null].map(ligneHTML).join('');
 function maj() { if (b.eauAuto) b.eau = eauDe(b.ing); const a = analyser({ ...b, ing: b.ing.filter(Boolean) }); $('e-n').textContent = nb(b.n); $('e-ok').textContent = a.tot[0] ? L`Enregistrer, ${nb(a.part[0])} kcal par ${unite(b.u)}` : tr('Enregistrer'); }
 function choixE() { $('e-u').innerHTML = [...new Set([...UN, b.u])].map(u => `<button data-u="${esc(u)}" aria-pressed="${u === b.u}">${esc(unite(u, 2))}</button>`).join(''); $('e-gout').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.g === b.gout)); }
-function editer() { fondEdit(); $('e-nom').value = b.titre; haut(); $('e-nom').classList.remove('manque'); $('e-sugg').hidden = !(b.sugg && !b.titre); $('e-rien').hidden = true; $('e-sugg-b').textContent = b.sugg ? L`Utiliser « ${b.sugg} »` : ''; choixE(); lignesE(); $('e-prep').value = (b.etapes || []).join('\n'); hautP(); catsE(); maj(); }
+function editer() { fondEdit(); $('e-nom').value = b.titre; haut(); $('e-nom').classList.remove('manque'); $('e-sugg').hidden = !(b.sugg && !b.titre); ditPhoto(photoDe(b.titre, b.ing, b.id)); $('e-sugg-b').textContent = b.sugg ? L`Utiliser « ${b.sugg} »` : ''; choixE(); lignesE(); $('e-prep').value = (b.etapes || []).join('\n'); hautP(); catsE(); maj(); }
 const grandir = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }, haut = () => grandir($('e-nom')), hautP = () => grandir($('e-prep'));
 const catsE = () => $('e-cats').innerHTML = meta.perso.map(c => `<button class="puce" data-ec="${esc(c.id)}" aria-pressed="${(b.cats || []).includes(c.id)}">${esc(c.nom)}</button>`).join('') + `<button class="puce" data-nc>${tr('Nouvelle catégorie')}</button>`;
+function ditPhoto(v) { $('e-rien').hidden = (v.sur && !v.proche) || !b.da || !!b.photo || norm(b.titre).length < 4; $('e-rien-t').textContent = tr(v.proche ? 'Photo approchante' : 'Pas de photo pour ce titre'); }
 function auto() {
   if (b.auto || b.da) {
-    const v = photoDe(b.titre, b.ing, b.id), d = DECORS[v.id], neuve = !b.photo && v.id !== b.deco && (v.sur || v.id !== 'cuisine' || b.auto); $('e-rien').hidden = v.sur || !b.da || !!b.photo || norm(b.titre).length < 4;
+    const v = photoDe(b.titre, b.ing, b.id), d = DECORS[v.sur ? v.id : v.fam], neuve = !b.photo && v.id !== b.deco && !(v.bons || []).includes(b.deco); ditPhoto(v);
     if (neuve) { b.deco = v.id; fondEdit(); }
-    if (d.type !== b.type && v.id !== 'cuisine') { b.type = d.type; if (b.auto) { const T = TYPES[b.type]; b.gout = T.gout; b.u = d.fam === 'bowl' ? 'bol' : T.u === 'coupe' ? 'verre' : T.u; choixE(); } }
+    if (d.type !== b.type && v.fam !== 'cuisine') { b.type = d.type; if (b.auto) { const T = TYPES[b.type]; b.gout = T.gout; b.u = d.fam === 'bowl' ? 'bol' : T.u === 'coupe' ? 'verre' : T.u; choixE(); } }
   }
   if (b.nAuto) b.n = b.ing.filter(Boolean).length > 1 ? partsEstimees(b.type, b.ing.filter(Boolean)) : 4;
 }
