@@ -51,7 +51,8 @@ Categories, nutrition, the app in French, and the dark theme.
 - **Sorts by itself**: savoury, sweet, high protein, top rated, light, go easy
 - **Takes your own categories**: create them, name them and give them a photo
 - **Stays editable**: name, servings, ingredients, method and backdrop can change at any time
-- **Changes the scenery**: pick another backdrop, or use your own photo
+- **Finds the photo by itself**: more than 600 dish photos, chosen from the title, with several for each dish (chocolate cookies and red cookies do not get the same one)
+- **Has an image bank** you can search, for when no photo matches. Or use your own photo
 - **Backs up when you want**: export and import one file, photos included
 - **Fits you**: English or French, light or dark theme, three text sizes, screen kept on while you cook
 - **Offers updates** when it opens. Nothing is installed without a yes.
@@ -83,7 +84,7 @@ LightCOOK looks for a new version when it opens, shows what is new, and installs
 | Turn lines into a recipe | Title, servings, ingredients and method, in two languages | `app/recipe-text.js`, `app/ingredient-line.js` |
 | Find each food | Everyday foods with English and French names, then the full Ciqual table | `app/foods.js`, `app/food-names.js`, `app/foods-full.js` |
 | Work out the numbers | Grams, cooking loss, nutrition, rating | `app/nutrition.js` |
-| Pick the backdrop | The dish, from its name and ingredients | `app/backdrops.js` |
+| Pick the photo | The words of the title, then the ingredients, among 600 photos | `app/photo-pick.js`, `app/photos.js` |
 | Show it | Plain HTML, CSS and JavaScript in an Android WebView | `app/`, `android/` |
 
 There is no framework and no build step for the app itself. Some internal names in the code are in French.
@@ -117,6 +118,6 @@ The signing key is never in this repository. Android refuses an update signed wi
 
 - Nutrition: [Ciqual 2025](https://ciqual.anses.fr/) table by Anses (Open Licence). Rating: Nutri-Score 2024.
 - Text reading: PP-OCRv6 by [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) (Apache 2.0) with [ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT).
-- Photos: CC0, Wikimedia Commons and Unsplash. Fonts: Gloock and Hanken Grotesk (OFL).
+- Photos: [Unsplash](https://unsplash.com/license) (Unsplash licence) and CC0 photos from Wikimedia Commons. Fonts: Gloock and Hanken Grotesk (OFL).
 
 Nutrition values are estimates, not medical advice.

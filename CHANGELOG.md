@@ -2,6 +2,23 @@
 
 The app shows the notes of a new version when it offers the update, in the language of the app.
 
+## 1.0.1 (28 December 2026)
+
+- More than 600 dish photos: the right one is chosen from the title, with several for each dish
+- Image bank with search, for when no photo matches the title. Small typing mistakes are fine
+- The photo follows when you rename a recipe, until you pick one yourself
+- The app starts empty
+- Create your own categories, each with its photo
+- Edit everything after saving, and delete all your recipes after a confirmation
+
+### Français
+- Plus de 600 photos de plats : la bonne est choisie selon le titre, avec plusieurs photos par plat
+- Banque d’images avec recherche quand rien ne correspond au titre, même avec une faute de frappe
+- La photo suit quand tu renommes une recette, sauf si tu l’as choisie toi-même
+- L’appli est vide au départ
+- Crée tes propres catégories, chacune avec sa photo
+- Modifie tout après l’enregistrement, et supprime toutes tes recettes après confirmation
+
 ## 1.0.0 (28 December 2026)
 
 - First release of LightCOOK on Android, in English and French
