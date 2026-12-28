@@ -19,7 +19,7 @@ Ingredients
 - 250 g flour
 - 4 eggs
 - 500 ml milk' -n $P/.MainActivity"
-sleep 4; photo 2-shared-text; screen > out/2-shared-text.xml; SHARED=0; grep -q "250 g flour" out/2-shared-text.xml && SHARED=1
+SHARED=0; for i in $(seq 1 15); do sleep 3; screen > out/2-shared-text.xml; grep -q "250 g flour" out/2-shared-text.xml && { SHARED=1; break; }; done; echo "shared text seen after $i tries"; photo 2-shared-text
 adb shell input keyevent BACK; sleep 2; screen > out/2a.xml; grep -q "Savoury" out/2a.xml && { tap "Add a recipe"; sleep 3; }
 # image chosen in the gallery (a script cannot grant access to a photo through Share)
 tap "Choose an image"; sleep 5; photo 2b-chooser; tap "Media"; sleep 6; photo 2c-gallery; screen > out/2c-gallery.xml

@@ -7,7 +7,9 @@ words() { screen | grep -oE '(text|content-desc)="[^"]+"' | cut -d'"' -f2 | cut 
 waitfor() { for i in $(seq 1 40); do screen | grep -qE "$1" && { echo "seen: $1"; return 0; }; sleep 3; done; echo "NOT seen: $1"; return 1; }
 ver() { adb shell dumpsys package $P | grep -m1 versionName | tr -d ' \r'; }
 adb shell settings put global hide_error_dialogs 1; adb install -r old.apk; echo "before: $(ver)"
-adb shell am start -W -n $P/.MainActivity >/dev/null; waitfor "is available"; tap "Later"; sleep 2
+# the app looks for an update once, when it opens: wait for the network of the virtual phone first
+for i in $(seq 1 40); do adb shell ping -c1 -W2 raw.githubusercontent.com 2>/dev/null | grep -q "bytes from" && { echo "network ready after $i"; break; }; sleep 2; done; adb shell dumpsys connectivity | grep -m1 -o "VALIDATED" || echo "network not validated"
+adb shell am start -W -n $P/.MainActivity >/dev/null; waitfor "is available" || { echo "screen: $(words)"; tap "Settings"; sleep 3; echo "settings: $(words)"; adb shell input keyevent BACK; }; tap "Later"; sleep 2
 adb shell "am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'Test crepes
 Ingredients
 - 250 g flour
