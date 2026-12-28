@@ -12,4 +12,4 @@ v, d = sys.argv[1:]; json.dump({'version': v, 'size': os.path.getsize(d + '/Ligh
 open(d + '/README.md', 'w').write(f'# LightCOOK {v}\n\n[Download LightCOOK.apk](https://github.com/Kaiokrr/LightCOOK/raw/download/LightCOOK.apk) and open it on an Android phone (8 or later).\n')
 PY
 cd "$D"; git init -q -b download; git add -A; git -c user.name=Kaiokrr -c user.email=Kaiokrr@users.noreply.github.com commit -qm "LightCOOK $V"
-git push -qf "$URL" download; echo "Published $V"
+git push -qf "$URL" download; echo "Published $V"; echo "Create the GitHub release:"; python3 "$OLDPWD/release-link.py"
